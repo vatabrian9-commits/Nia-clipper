@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nia Clipping — Turn long videos into short clips</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#0d1724;color:#f5f7fa;font-family:Arial,sans-serif}
+    .wrap{max-width:760px;margin:0 auto;padding:42px 20px}.brand{font-size:13px;letter-spacing:4px;color:#e8b85b;font-weight:bold}
+    h1{font-size:clamp(34px,7vw,54px);margin:16px 0 10px}.sub{color:#b8c3cf;line-height:1.6}
+    .panel{background:#162638;border:1px solid #294157;border-radius:18px;padding:24px;margin-top:28px}
+    label{display:block;margin:18px 0 8px;color:#dce5ee;font-weight:bold}
+    input,select,button{width:100%;padding:14px;border-radius:10px;border:1px solid #496077;background:#0d1724;color:white;font-size:16px}
+    button{background:#e8b85b;color:#17202b;border:0;font-weight:bold;margin-top:20px;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}.hint{font-size:13px;color:#9fb0bf;margin-top:8px}
+    #status{margin-top:18px;white-space:pre-wrap;color:#f5d28d}a{color:#f5d28d}
+    .clip{padding:12px 0;border-bottom:1px solid #34485b}.footer{color:#8294a5;font-size:12px;margin-top:30px}
+  </style>
+</head>
+<body><main class="wrap">
+  <div class="brand">NIA CLIPPING</div>
+  <h1>Your long video.<br>Short, shareable moments.</h1>
+  <p class="sub">Upload a video and let AI find engaging moments for vertical short-form clips.</p>
+  <section class="panel">
+    <form id="form">
+      <label for="video">Choose your video</label>
+      <input id="video" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" required>
+      <p class="hint">Prototype limit: 250 MB. Short test videos are recommended.</p>
+      <label for="count">Number of clips</label>
+      <select id="count"><option value="1">1 clip</option><option value="2">2 clips</option><option value="3" selected>3 clips</option><option value="4">4 clips</option><option value="5">5 clips</option></select>
+      <button id="submit" type="submit">Create my clips</button>
+    </form>
+    <div id="status" role="status"></div><div id="results"></div>
+  </section>
+  <p class="footer">Nia Clipping is an early prototype. Do not upload private or sensitive videos. Files are stored temporarily.</p>
+</main>
+<script>
+const form=document.getElementById('form'),button=document.getElementById('submit'),statusBox=document.getElementById('status'),results=document.getElementById('results');
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const file=document.getElementById('video').files[0];if(!file)return;
+ button.disabled=true;statusBox.textContent='Uploading and processing. This may take several minutes…';results.innerHTML='';
+ const data=new FormData();data.append('video',file);data.append('clip_count',document.getElementById('count').value);
+ try{const res=await fetch('/api/clip',{method:'POST',body:data});const body=await res.json();if(!res.ok)throw new Error(body.detail||'Something went wrong.');
+ statusBox.textContent='Your clips are ready:';body.clips.forEach(c=>{const div=document.createElement('div');div.className='clip';const title=document.createElement('strong');title.textContent=c.title+' ';const link=document.createElement('a');link.href=c.url;link.textContent='Download MP4';link.download='';div.append(title,link);results.appendChild(div);});
+ }catch(err){statusBox.textContent='Error: '+err.message;}finally{button.disabled=false;}
+});
+</script></body></html>
